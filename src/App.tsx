@@ -34,6 +34,9 @@ export default function App() {
   const [isFirstMount, setIsFirstMount] = useState(true);
   const [cycleProgress, setCycleProgress] = useState(0);
   const [slideRevision, setSlideRevision] = useState(0);
+  // Tap-to-rotate state for the 6 image cards & main hero spin
+  const [flippedCardIds, setFlippedCardIds] = useState<Record<number, boolean>>({});
+  const [heroSpinDeg, setHeroSpinDeg] = useState(0);
 
   // Silent looping background music (NO bottom audio bar)
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -202,22 +205,24 @@ export default function App() {
     };
   }, [activeIndex, isFirstMount, showIntro, slideRevision, slides.length]);
 
-  const jumpToSlide = (idx: number) => {
-    const nextIdx = ((idx % slides.length) + slides.length) % slides.length;
-    setIsFirstMount(false);
-    setActiveIndex(nextIdx);
-    setSlideRevision((r) => r + 1);
-    setPhase('ready');
-    setCycleProgress(0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleToggleCardRotate = (slideId: number) => {
+    setFlippedCardIds((prev) => ({ ...prev, [slideId]: !prev[slideId] }));
   };
 
-  // Compact 6 unique celebration cards (lightweight & fast)
+  // Compact 6 unique celebration cards — tap to rotate and reveal love & Stay Successful messages
   const featuredCards = useMemo(() => {
+    const successMessages = [
+      'Stay successful, Hemu! Keep shining brightly in everything you dream of in 2027. Always proud of you — Rijan.',
+      'May every step you take bring real success, calm peace, and endless smiles. Love you always, best sister ever.',
+      'Never stop believing in yourself, Hemu. You have the heart and strength to win every chapter ahead. Stay successful!',
+      'I am rooting for you in 2027 and forever. May your hard work turn into proud, joyful victories.',
+      'Stay successful, stay kind, and stay unapologetically you. Your brother Rijan is always in your corner.',
+      'Here is to your brightest year yet — love, health, and unstoppable success follow you wherever you go.',
+    ];
     return FESTIVAL_IMAGES.map((image, idx) => ({
-      slideIdx: idx,
       slide: slides[idx],
       image,
+      loveMessage: successMessages[idx % successMessages.length],
     }));
   }, [slides]);
 
@@ -329,15 +334,17 @@ export default function App() {
         {/* START SCREEN — Fit cleanly to mobile (100svh), fully interactive tap/drag, zero buttons/tabs */}
         <section
           aria-label="Happy New Year 2027 autonomous love tribute for Hemu"
-          className="relative flex h-[100svh] min-h-[540px] w-full flex-col justify-between overflow-hidden bg-[#0a070d] px-5 pt-20 pb-12 sm:px-8 sm:pt-24 sm:pb-14"
+          onClick={() => setHeroSpinDeg((d) => d + 360)}
+          className="relative flex h-[100svh] min-h-[540px] w-full cursor-pointer flex-col justify-between overflow-hidden bg-[#0a070d] px-5 pt-20 pb-12 sm:px-8 sm:pt-24 sm:pb-14"
         >
-          {/* Fading Background Image (5s fade-in / 5s fade-out) */}
+          {/* Fading & Tap-Rotating Background Image (5s fade-in / 5s fade-out) */}
           <div
             key={`${currentSlide.id}-${slideRevision}`}
-            className="absolute inset-0 will-change-[opacity]"
+            className="absolute inset-0 will-change-[opacity,transform]"
             style={{
               opacity: targetOpacity,
-              transition: `opacity ${transitionMs}ms ease-in-out`,
+              transform: `rotate(${heroSpinDeg}deg) scale(${heroSpinDeg % 720 !== 0 ? 1.08 : 1.0})`,
+              transition: `opacity ${transitionMs}ms ease-in-out, transform 1200ms cubic-bezier(0.22, 1, 0.36, 1)`,
             }}
           >
             <img
@@ -391,8 +398,8 @@ export default function App() {
           </div>
 
           {/* Quiet Interaction Hint (no buttons!) */}
-          <p className="relative z-20 mx-auto text-center text-[11px] tracking-wide text-[#e8dcd0]/60">
-            Tap or drag anywhere on the screen
+          <p className="relative z-20 mx-auto text-center text-[11px] tracking-wide text-[#e8dcd0]/70">
+            Stay Successful, Hemu · Tap any image to rotate
           </p>
 
           {/* Ultra-Thin Golden Auto-Cycle Progress Line */}
@@ -404,56 +411,86 @@ export default function App() {
           </div>
         </section>
 
-        {/* Heartfelt Confession Section — Pure Love */}
+        {/* Heartfelt Confession Section — Pure Love & Stay Successful */}
         <section className="mx-auto max-w-3xl px-5 py-16 text-center sm:px-8 sm:py-24">
           <p className="text-xs text-[#e8c586]">From Your Brother, Rijan</p>
           <h2 className="mt-2 font-display text-3xl font-semibold leading-tight text-[#fdf8f0] sm:text-5xl">
-            I Am Bad At A Lot — You Are The Best Sister Ever
+            Stay Successful, Best Sister Ever
           </h2>
           <p className="mx-auto mt-5 max-w-xl font-display text-[20px] leading-[1.55] italic text-[#d8cdde] sm:text-[24px]">
             Hemu, I am Rijan — I do not have fancy gifts or perfect words. I mess up, I forget
             things, and I tease you way too much. Still, you always forgive me, stay by my side,
-            and light up our lives. Thank you for being the best sister ever.
+            and light up our lives. May 2027 bring you peace, joy, and unstoppable success.
           </p>
         </section>
 
-        {/* Compact 6 Image Cards (lightweight, tap to jump) */}
+        {/* Compact 6 Rotating Image Cards — Tap Any Image to Rotate & Reveal Love Message */}
         <section className="mx-auto max-w-5xl px-5 pb-16 sm:px-8 sm:pb-24">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredCards.map(({ slideIdx, slide, image }) => (
-              <div
-                key={slide.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => jumpToSlide(slideIdx)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    jumpToSlide(slideIdx);
-                  }
-                }}
-                className="group relative cursor-pointer overflow-hidden rounded-2xl border border-[#f5efe6]/12 text-left transition-colors hover:border-[#e8c586]/50"
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#15101a]">
-                  <img
-                    src={image}
-                    alt={slide.title}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a070d]/90 via-[#0a070d]/35 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-4">
-                    <p className="text-[11px] tabular-nums text-[#e8c586]">
-                      {String(slide.id).padStart(2, '0')} · {slide.tag}
-                    </p>
-                    <h3 className="mt-0.5 font-display text-xl font-semibold text-[#fdf8f0]">
-                      {slide.title}
-                    </h3>
+            {featuredCards.map(({ slide, image, loveMessage }) => {
+              const rotated = Boolean(flippedCardIds[slide.id]);
+              return (
+                <div key={slide.id} className="perspective-1200 aspect-[4/3] w-full">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={rotated}
+                    aria-label={`${slide.title}. Tap to rotate and read love message`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleCardRotate(slide.id);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleToggleCardRotate(slide.id);
+                      }
+                    }}
+                    className={`preserve-3d relative h-full w-full cursor-pointer rounded-2xl transition-transform duration-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8c586] ${
+                      rotated ? 'rotate-y-180' : ''
+                    }`}
+                    style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+                  >
+                    {/* Front Image Face */}
+                    <div className="backface-hidden absolute inset-0 overflow-hidden rounded-2xl border border-[#f5efe6]/15 bg-[#15101a]">
+                      <img
+                        src={image}
+                        alt={slide.title}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0a070d]/90 via-[#0a070d]/30 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 p-4">
+                        <p className="text-[11px] tabular-nums text-[#e8c586]">
+                          {String(slide.id).padStart(2, '0')} · Tap to rotate
+                        </p>
+                        <h3 className="mt-0.5 font-display text-xl font-semibold text-[#fdf8f0]">
+                          {slide.title}
+                        </h3>
+                      </div>
+                    </div>
+
+                    {/* Back Rotated Love & Stay Successful Message Face */}
+                    <div
+                      className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-[#e8c586]/45 bg-[#1a1322] p-5 text-center"
+                      style={{
+                        backgroundImage:
+                          'radial-gradient(circle at 50% 20%, rgba(232,197,134,0.16), transparent 65%)',
+                      }}
+                    >
+                      <p className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#e8c586]">
+                        Stay Successful · Hemu
+                      </p>
+                      <p className="mt-3 font-display text-[21px] leading-[1.35] italic text-[#fdf8f0]">
+                        “{loveMessage}”
+                      </p>
+                      <p className="mt-3 text-[11px] text-[#d8c4d0]">With love, Rijan</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       </main>
