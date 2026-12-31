@@ -1,3 +1,10 @@
+import imgFireworks from '../assets/images/nye_golden_fireworks_1798718179130.jpg';
+import imgSparklers from '../assets/images/sparklers_warm_night_1798718178659.jpg';
+import imgLanterns from '../assets/images/floating_sky_lanterns_1798718180420.jpg';
+import imgCandlelight from '../assets/images/candlelight_golden_table_1798718180516.jpg';
+import imgConfetti from '../assets/images/confetti_champagne_glow_1798718179168.jpg';
+import imgStarlight from '../assets/images/starlight_horizon_dawn_1798718179598.jpg';
+
 export interface SisterSlide {
   id: number;
   image: string;
@@ -9,12 +16,12 @@ export interface SisterSlide {
 }
 
 export const FESTIVAL_IMAGES = [
-  '/src/assets/images/nye_golden_fireworks_1798718179130.jpg',
-  '/src/assets/images/sparklers_warm_night_1798718178659.jpg',
-  '/src/assets/images/floating_sky_lanterns_1798718180420.jpg',
-  '/src/assets/images/candlelight_golden_table_1798718180516.jpg',
-  '/src/assets/images/confetti_champagne_glow_1798718179168.jpg',
-  '/src/assets/images/starlight_horizon_dawn_1798718179598.jpg',
+  imgFireworks,
+  imgSparklers,
+  imgLanterns,
+  imgCandlelight,
+  imgConfetti,
+  imgStarlight,
 ];
 
 const CROP_POSITIONS = [
@@ -41,59 +48,60 @@ const LIGHTING_GRADES = [
   'brightness(0.87) contrast(1.1) hue-rotate(-14deg) saturate(1.1)',
 ];
 
+// 52 heartfelt Roman Nepali love messages for Hemu, respectfully addressing her as "hajur"
 const RAW_MESSAGES: Array<{ title: string; message: string; tag: string }> = [
-  { title: 'Happy New Year 2027, Hemu', message: 'Before the world shouts Happy New Year, I just want to say you are the very best part of my life.', tag: 'Dedication' },
-  { title: 'You Are The Best Sister Ever', message: 'I am bad at saying it out loud, Hemu, and I mess up a lot — yet you are still the best sister anyone could ever ask for.', tag: 'Honest Truth' },
-  { title: 'I Know I Am Not Perfect', message: 'I forget things, I get stubborn, I say dumb jokes. Thank you for loving me anyway without keeping score.', tag: 'Sorry & Thanks' },
-  { title: 'Your Smile Fixes Everything', message: 'Even on the heaviest days, one smile from you makes the whole house feel lighter again.', tag: 'Warmth' },
-  { title: 'Thank You For Always Forgiving Me', message: 'I am honestly bad at handling my moods sometimes, and yet you always forgive faster than I deserve.', tag: 'Gratitude' },
-  { title: 'My Forever Safe Place', message: 'No matter how old we get, talking to you will always feel like coming back home.', tag: 'Home' },
-  { title: 'You Deserve Only Soft Days', message: 'In 2027, I pray life gives you back every ounce of kindness you quietly give everyone else.', tag: 'Blessing' },
-  { title: 'Sorry For Teasing You Too Much', message: 'I act like an annoying brother half the time, only because seeing you laugh is my favorite thing.', tag: 'Confession' },
-  { title: 'Stronger Than You Think', message: 'Hemu, I have watched you carry hard days with so much grace. I am genuinely proud of you.', tag: 'Pride' },
-  { title: 'Better Than Any Friend', message: 'Friends come and go, seasons change — but having you as my sister is my luckiest gift for life.', tag: 'Forever' },
-  { title: 'I Forget To Call First', message: 'I am bad at checking in like I should, Hemu. That never means I care any less. You are always in my prayers.', tag: 'Promise' },
-  { title: 'May 2027 Be Gentle With You', message: 'Less stress, deeper sleep, brighter mornings, and zero unnecessary worries all year long.', tag: 'New Year Wish' },
-  { title: 'The Heart Of Our Family', message: 'You bring patience, warmth, and laughter into rooms that would feel half-empty without you.', tag: 'Love' },
-  { title: 'I Do Not Deserve You', message: 'Sometimes I look at how thoughtful you are and realize how bad I am at matching it. Thank you, sis.', tag: 'Humble Note' },
-  { title: 'Every Win Belongs To You', message: 'I hope 2027 brings every milestone you have quietly worked for and dreamed about.', tag: '2027 Dreams' },
-  { title: 'Thank You For Listening', message: 'When nobody else understands my rambling, somehow you always get what I really mean.', tag: 'Understanding' },
-  { title: 'Zero Holding Back This Year', message: 'Take up space, chase big goals, laugh loud, and never shrink yourself for anyone.', tag: 'Courage' },
-  { title: 'Sorry For All My Mistakes', message: 'If I ever hurt you with careless words or silence, please know I am truly sorry from my heart.', tag: 'From The Heart' },
-  { title: 'Golden Light On You Always', message: 'Just like these lanterns drifting into the night sky, may every wish in your heart rise and come true.', tag: 'Light' },
-  { title: 'You Make Ordinary Days Special', message: 'Tea, random rides, silly fights, late-night snacks — with you even nothing feels like a memory.', tag: 'Memories' },
-  { title: 'I Am Quietly Your Biggest Fan', message: 'Even when I do not clap loudly enough, know I am always cheering for you in the front row.', tag: 'Support' },
-  { title: 'Pure Soul, Fierce Heart', message: 'Never let the harshness of the world take away how genuinely kind and bright your heart is.', tag: 'Keep Shining' },
-  { title: 'Best Sister In The Entire World', message: 'If I had to choose a sister in a hundred different lifetimes, I would pick you every single time, Hemu.', tag: 'Always You' },
-  { title: 'More Laughter In 2027', message: 'May we laugh until our stomachs hurt at least fifty more times before 2027 ends.', tag: 'Joy' },
-  { title: 'You Deserve Only Peace', message: 'This year I just want to see you genuinely happy, calm, and surrounded by real love.', tag: 'Peace' },
-  { title: 'My First Call In Trouble', message: 'Thank you for never judging me when I fall short and always helping me figure things out.', tag: 'Trust' },
-  { title: 'Leave 2026 Weight Behind', message: 'Every tear, doubt, and tiring day stays in 2026. Walk into 2027 with light shoulders and a full heart.', tag: 'Fresh Start' },
-  { title: 'You Are Enough, Always', message: 'On days you doubt yourself, remember how proud and amazed I am just watching you be you.', tag: 'Reminder' },
-  { title: 'Bad With Words, Full Of Love', message: 'I might not always find the right words to say it, but my love and respect for you are 100% real.', tag: 'Brother Note' },
-  { title: 'Sparkles Look Dim Next To You', message: 'Even midnight fireworks cannot compete with the energy you bring when you are genuinely happy.', tag: 'Glow' },
-  { title: 'Protected & Blessed', message: 'May good health, safe journeys, and genuine loyal people surround you everywhere you go in 2027.', tag: 'Prayer' },
-  { title: 'Thank You For Raising My Standard', message: 'Watching how gracefully you treat others taught me what real kindness actually looks like.', tag: 'Respect' },
-  { title: 'Never Alone, Ever', message: 'Whenever life feels loud or unfair, remember one message brings me right to your corner.', tag: 'Backup' },
-  { title: 'To Our Endless Arguments', message: 'Even when we disagree over pointless things, I would still pick fighting with you over silence.', tag: 'Sibling Bond' },
-  { title: 'Unforgettable Days Ahead', message: 'May 2027 fill your year with warm sunsets, good songs, peaceful evenings, and zero regrets.', tag: '2027 Wishes' },
-  { title: 'Your Patience Saves Me', message: 'I know I test your patience way too often. Seriously, thank you for having a heart bigger than mine.', tag: 'Sorry Sis' },
-  { title: 'Peace Over Pressure', message: 'Take slow mornings whenever you need them. You do not have to carry the whole world every day.', tag: 'Rest' },
-  { title: 'A Star For Every Effort', message: 'Even the hard work nobody clapped for this year matters. I see it, and I respect it so much.', tag: 'Seen' },
-  { title: 'Stay Unapologetically Hemu', message: 'Your humor, your warmth, your stubbornness, your heart — do not change a single thing for anyone.', tag: 'Be You' },
-  { title: 'Here Is To New Chapters', message: 'May every closed door in the past quietly lead you toward something ten times better in 2027.', tag: 'Hope' },
-  { title: 'Thank You For Being My Sister', message: 'Two simple words, never enough weight: thank you for simply existing in my life.', tag: 'Grateful' },
-  { title: 'Songs & Smiling Eyes', message: 'Whenever Kudmayi × Zaalima plays, I hope it reminds you how deeply loved you are, Hemu.', tag: 'Soundtrack' },
-  { title: 'Forgive This Clumsy Brother', message: 'I am bad at showing emotions, bad at texting back fast, bad at apologizing — yet completely lucky to have you.', tag: 'Truth' },
-  { title: 'Only Good News Allowed', message: 'Wishing unexpected blessings, joyful phone calls, and happy surprises for you every month of 2027.', tag: 'Blessings' },
-  { title: 'Your Happiness Comes First', message: 'Before anything else in the new year, I just want to see you genuinely peaceful and smiling.', tag: 'Priority' },
-  { title: 'Our Childhood Still Lives In Us', message: 'No matter how grown up we become, a piece of us will always be those two kids laughing at home.', tag: 'Nostalgia' },
-  { title: 'Wishing You Real Love & Joy', message: 'May you always be surrounded by people who value your heart the way you deserve to be valued.', tag: 'Wish' },
-  { title: 'Fifty Reasons And Counting', message: 'I stopped at fifty messages only because the screen needed a break — I could easily write five hundred more.', tag: 'Endless' },
-  { title: 'To Better Days Together', message: 'In 2027 I promise to show up more, listen better, and be the brother a sister like you truly deserves.', tag: '2027 Vow' },
-  { title: 'Happy New Year 2027, Hemu!', message: 'Thank you for being the best sister ever. I love you more than words on any screen could ever hold.', tag: 'Finale' },
-  { title: 'Always Proud Of You', message: 'No matter where life takes you in 2027, know your brother is silently proud of everything you do.', tag: 'Pride' },
-  { title: 'Forever My Favorite Person', message: 'Thank you for filling my life with warmth, laughter, and love that no words can repay.', tag: 'Forever' },
+  { title: 'Naya Barsha 2027 ko Shubhakamana, Hemu', message: 'Sabaile wish garnu bhanda agadi, Rijan ko tarfa bata hajurlai dherai dherai maya ra khushi ko shubhakamana.', tag: 'Shubhakamana' },
+  { title: 'Hajur Sabai Bhanda Best Sister Hunuhunchha', message: 'Ma bolna jandina, galti dherai garchhu, tara hajur jasto ramri ra mayalu sister kasai sanga hudaina.', tag: 'Sacho Kura' },
+  { title: 'Ma Kamjor Chhu, Hajur Mahan Hunuhunchha', message: 'Ma kahile kahi risaunchhu, jiddi hunchhu, kura birsanchhu — tara hajurle sadhai bina gune maafi dinuhunchha.', tag: 'Maafi ra Maya' },
+  { title: 'Hajurko Muskan le Sabai Thik Parchha', message: 'Jati nai thakai ra chinta bhaye pani, hajurko ek muskan le mero purai din ujyalo banauchha.', tag: 'Khushi' },
+  { title: 'Sadhai Maafi Dinubhayeko ma Dhanyabad', message: 'Mero dherai kami kamjori chha Hemu, tara hajurko man yati thulo chha ki harek galti birsiera maya garnuhunchha.', tag: 'Dhanyabad' },
+  { title: 'Hajur Sadhai Safal Hunuhos', message: '2027 ma hajurle chahannubhayeko harek safalta, shanti ra ijjat hajurko kdam chumne chha.', tag: 'Safalta' },
+  { title: 'Mero Sabai Bhanda Surakshit Thau', message: 'Jati nai thulo bhaye pani, hajur sanga kura garda ghar pharkiyeko jastai sukha lagchha.', tag: 'Apanapan' },
+  { title: 'Jiskayeko ma Maafi Pau, Hemu', message: 'Ma kahile kahi hajurlai dherai jiskauchhu, tara hajur hasnu bhayeko dekhda malai sabai bhanda ramro lagchha.', tag: 'Maya' },
+  { title: 'Hajur Sochbhanda Dherai Balio Hunuhunchha', message: 'Garo din haru ma pani hajurle kati dhairyata ra himmat dekhaunuhunchha — malai hajur ma garva chha.', tag: 'Garva' },
+  { title: 'Sathi Bhanda Dherai Pyari', message: 'Sathi haru aauchhan janchhan, tara hajur jasto sister paunu mero jindagi ko sabai bhanda thulo bhagya ho.', tag: 'Bhagya' },
+  { title: 'Agi Call Garna Birsanchhu', message: 'Ma kahile kahi suruma message ya call garna birsanchhu, tara yesko matlab hajurlai kam maya garchhu bhanne hoina.', tag: 'Bachan' },
+  { title: '2027 Hajurko Lagi Komal Hos', message: 'Kam chinta, mitho nindra, shanta bihan ra harek pal ma hajurko chehera ma muskan hos.', tag: 'Aashirwad' },
+  { title: 'Ghar ko Ujyalo Nai Hajur Hunuhunchha', message: 'Hajur bina sabai kotha adha lagchha; hajurko maya ra haso le nai sabai thau jiwanta banauchha.', tag: 'Ujyalo' },
+  { title: 'Ma Hajurko Lagi Kati Thik Chhuina', message: 'Hajur kati samajhdar hunuhunchha, ra ma kati laparbah chhu — tara hajurko maya sadhai sachcha chha.', tag: 'Vinamra Note' },
+  { title: 'Harek Jit Hajurko Naam Hos', message: 'Hajurle man manai gareko harek mehnat ra sapana yo 2027 ma pura bhaera chahakiyos.', tag: 'Sapana' },
+  { title: 'Mero Kura Bujhnubhayeko ma Dhanyabad', message: 'Arulai mero kura nabujhe pani, hajurle sadhai mero man ko bhawana bujhnuhunchha.', tag: 'Samajhdari' },
+  { title: 'Yo Barsha Darayeira Nabasnuhos', message: 'Thulo sapana dekhnuhos, khulera hasnuhos, ra afno mulya kahile pani kam nasochnuhos.', tag: 'Himmat' },
+  { title: 'Mero Harek Galti ma Maafi', message: 'Kahile kahi mero boli ya maunata le hajurko man dukhaye bhane, dil bata maafi magchhu Hemu.', tag: 'Dil bata' },
+  { title: 'Hajurko Lagi Aakash ko Batti', message: 'Jastai yi batti haru aakash ma mathi udirachhan, testai hajurko harek ichchha pura hos.', tag: 'Prarthana' },
+  { title: 'Sano Pal Pani Khass Banchha', message: 'Chiya khane bela, sano jhagada, rati ko guff — hajur sanga sabai samanya pal yaadgar banchhan.', tag: 'Yaad' },
+  { title: 'Ma Chupchap Hajurko Fan Hu', message: 'Ma jor le nabole pani, hajurko harek safalta ma sabai bhanda pahila khushi hune ma nai hu.', tag: 'Saath' },
+  { title: 'Shuddha Man ra Balio Mutu', message: 'Sansar jati nai kado bhaye pani, hajurko dayalu ra ujyalo man kahile nabigriyos.', tag: 'Prarthana' },
+  { title: 'Sajhai Hajurlai Nai Chanchhu', message: 'Sau ota janma ma pani sister channu paryo bhane, ma harek palta hajurlai nai chanchhu Hemu.', tag: 'Sadhai' },
+  { title: '2027 ma Ajhai Dherai Haso', message: 'Yo barsha pani hami pet dukhne gari kamti ma pachaas palta sangai hasne chhau.', tag: 'Haso' },
+  { title: 'Hajur Shanti ra Maya ko Hakdar Hunuhunchha', message: 'Ma sadhai yehi chahanchhu ki hajur shanta, swastha ra sachcha manchhe haru ko majhama hunuhos.', tag: 'Shanti' },
+  { title: 'Dukha Parda Pahilo Yaad Hajurko', message: 'Malai kasaile judge nagari saath dine bhaneko hajur nai hunuhunchha — thank you so much.', tag: 'Bharosa' },
+  { title: '2026 ko Bojha Yahi Chhodnuhos', message: 'Aansu, shanka ra thakai sabai purano barsha ma chhodeira halka man le 2027 ma kadam rakhnuhos.', tag: 'Naya Suruwat' },
+  { title: 'Hajur Sadhai Paryapta Hunuhunchha', message: 'Kahile kahi afai ma shanka lagda yaad garnuhos — hajur jasto hunuhunchha, tyahi sabai bhanda sundar ho.', tag: 'Samjhana' },
+  { title: 'Shabda Kam, Maya Pura', message: 'Ma ramro shabda lekhna jandina hola, tara Rijan ko man ma hajur prati ko maya 100% sachcha chha.', tag: 'Rijan bata' },
+  { title: 'Pataka Bhanda Chahakilo Hajurko Haso', message: 'Madhyaratri ko pataka pani hajurko sachcha muskan agadi phika lagchha.', tag: 'Chamak' },
+  { title: 'Sadhai Surakshit ra Aashirwadit', message: 'Ramro swasthya, surakshit yatra ra sachcha maya garne manchhe haru sadhai hajur sanga rahun.', tag: 'Aashirwad' },
+  { title: 'Hajur Bata Dherai Sikheko Chhu', message: 'Aru lai kati respect ra daya dekhaunu parchha bhanne kura maile hajur lai herera sikheko hu.', tag: 'Sammaan' },
+  { title: 'Kahile Pani Akelo Hununuhunna', message: 'Jindagi le garo pareko bela yaad garnuhos — ek message ma ma hajurko saath ma ubhinechhu.', tag: 'Sahara' },
+  { title: 'Hamro Mitha Jhagada', message: 'Bina kura ko jhagada bhaye pani, maunata bhanda hajur sanga jiskinu nai dherai ramailo lagchha.', tag: 'Sambandha' },
+  { title: 'Sundar Din Haru Aaudai Chhan', message: '2027 le hajurlai mitho ghama, ramra geet, shanta saanjh ra dherai khushi lyaeos.', tag: 'Bhabishya' },
+  { title: 'Hajurko Dhairyata ko Kadr Chha', message: 'Ma hajurko dherai pariksha linchhu, tei pani hajurle shanti le samhalnuhunchha — dhanyabad.', tag: 'Kadr' },
+  { title: 'Dabab Bhanda Aaram Jaruri Chha', message: 'Kahile kahi bistarai uthnuhos ra aaram garnuhos; sabai kura ko bojha eklai boknu pardaina.', tag: 'Aaram' },
+  { title: 'Dekhiyeko ra Nadekhiyeko Mehnat', message: 'Kasaile taali nabajayeko hajurko sano mehnat pani thulo chha — maile dekhchhu ra samman garchhu.', tag: 'Garva' },
+  { title: 'Jastai Hunuhunchha, Testai Rahanuhos', message: 'Hajurko haso, daya, jiddi swabhav ra sacho man — kasaiko lagi pani nabadalnuhos.', tag: 'Aafnai Pehchan' },
+  { title: 'Naya Dhoka Khulne Barsha', message: 'Biteko samaya ma bandha bhayeka harek bato le hajurlai 2027 ma ajhai ramro thau puryayos.', tag: 'Aasha' },
+  { title: 'Mero Sister Bhayekoma Dhanyabad', message: 'Ek sano shabda, tara sabai bhanda thulo bhawana: mero jindagi ma hunubhayeko ma dhanyabad.', tag: 'Kritagyata' },
+  { title: 'Kudmayi × Zaalima ko Dhoon Ma', message: 'Yo geet bajda sadhai yaad garnuhos — hajurlai dherai maya garne ek bhai yahin chha.', tag: 'Geet' },
+  { title: 'Yo Lata Bhai lai Maafi Dinuhos', message: 'Ma message dhila garchhu, bolna jandina, galti dherai garchhu — tara hajur paeko ma sabai bhanda dhani hu.', tag: 'Sacho Kura' },
+  { title: 'Keval Ramro Khabar Matra Aawos', message: '2027 ko harek mahina le hajur ko lagi chitta khushi parne khabar ra aashirwad lyaeos.', tag: 'Shubh Khabar' },
+  { title: 'Hajurko Khushi Sabai Bhanda Agadi', message: 'Naya barsha ma mero sabai bhanda pahilo prarthana — hajur sadhai shanta ra khushi hunuhos.', tag: 'Prarthana' },
+  { title: 'Hamro Bachpanko Haso', message: 'Hami jati thulo bhaye pani, hamro vitra sadhai ghar ma sangai hasne tei duita bachcha rahannechhan.', tag: 'Bachpan' },
+  { title: 'Sachcha Maya ra Sammaan', message: 'Hajurlai sadhai testai manchhe haru bhetun jasle hajurko man ko sacho mulya bujhos.', tag: 'Kamanaharu' },
+  { title: 'Pachaas Bhanda Dherai Karan', message: 'Ma pachaas matra lekhna sakeko ho — hajurko gun ra maya lekhne bhaye paanch saye pani pugdaina.', tag: 'Ananta' },
+  { title: 'Hajur Sanga Ajhai Ramro Banne Bachan', message: '2027 ma ma ramro sune, dherai samaya dine, ra hajur layak ko ramro bhai banne koshish garnechhu.', tag: 'Bachan' },
+  { title: 'Naya Barsha 2027, Hemu!', message: 'Sabai bhanda best sister hunubhayeko ma dhanyabad. Hajurlai shabda ma nabhetine gari maya garchhu.', tag: 'Samapan' },
+  { title: 'Sadhai Garva Garchhu, Hajur Ma', message: 'Hajur jaha gayepani, Rijan ko man ma sadhai hajur prati ko garva ra prarthana rahirahanchha.', tag: 'Garva' },
+  { title: 'Sadhai Safal Hunuhos, Hemu', message: 'Rijan ko dil bata sadhai yahi shubhakamana — hajur swastha, shanta, khushi ra sadhai safal hunuhos.', tag: 'Safalta' },
 ];
 
 export const FIFTY_SLIDES: SisterSlide[] = RAW_MESSAGES.map((item, idx) => ({
@@ -106,5 +114,21 @@ export const FIFTY_SLIDES: SisterSlide[] = RAW_MESSAGES.map((item, idx) => ({
   tag: item.tag,
 }));
 
+export const ROMAN_NEPALI_BLESSINGS: string[] = [
+  'Hajurko harek bihan shanti ra muskan le suru hos, Hemu.',
+  '2027 ma hajurle sochbhanda pani thulo safalta paunuhos.',
+  'Sadhai swastha, khushi ra tension-free rahanuhos hajur.',
+  'Rijan ko prarthana sadhai hajurko suraksha ko lagi chha.',
+  'Hajur jasto dayalu man sadhai ujyalai ujyalo baira hos.',
+  'Harek garo bato ma hajurlai sajilo rasta milos.',
+  'Kasaiko najar nalagos, hajurko haso sadhai chamki rahos.',
+  'Hajurko ghar ra man ma sadhai shanti ra maya basos.',
+  'Jati mehnat garnuhunchha, tyo bhanda double safalta milos.',
+  'Mero galti haru birsiera sadhai yasari nai maya dinuhos.',
+];
+
+// Relative paths so GitHub Pages subpath hosting (username.github.io/repo/) loads audio & video properly
 export const BACKGROUND_SONG_URL =
-  '/assets/aistudio/Kudmayi_X_Zaalima_Full_Version_Instagram_Viral_Song_Mashup_478586ee.mp3';
+  './assets/aistudio/Kudmayi_X_Zaalima_Full_Version_Instagram_Viral_Song_Mashup_478586ee.mp3';
+
+export const LOVE_EMOJIS_VIDEO_URL = './assets/love_emojis_loop.mp4';
