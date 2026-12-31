@@ -1,0 +1,6 @@
+{
+  "name": "Happy New Year 2027 — For Hemu",
+  "description": "A warm, interactive New Year 2027 celebration keepsake for Hemu featuring flip playcards, a scratch-off promise ticket, fireworks, wishes, and an embedded music player.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
