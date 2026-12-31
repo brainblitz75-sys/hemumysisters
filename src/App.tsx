@@ -9,23 +9,17 @@ import {
   ROMAN_NEPALI_BLESSINGS,
   type SisterSlide,
 } from './data/sisterSlides';
+import { playSoftChime } from './utils/chime';
 
 const FADE_IN_MS = 5000;
 const HOLD_MS = 4000;
 const FADE_OUT_MS = 5000;
 const CYCLE_TOTAL_MS = FADE_IN_MS + HOLD_MS + FADE_OUT_MS;
 const AUDIO_FADE_MS = 5000;
-const FIRST_VISIT_KEY = 'hemu-2027-seen-rijan-v2';
-const LOVE_COUNT_KEY = 'hemu-2027-maya-count';
-const WISHES_KEY = 'hemu-2027-lantern-wishes';
+const FIRST_VISIT_KEY = 'dedu-2027-seen-intro-final';
+const LOVE_COUNT_KEY = 'dedu-2027-maya-count';
 
 type SlidePhase = 'ready' | 'in' | 'hold' | 'out';
-
-interface FlyingLantern {
-  id: number;
-  text: string;
-  leftPct: number;
-}
 
 function getCountdown2027() {
   const target = new Date('2027-01-01T00:00:00').getTime();
@@ -42,10 +36,11 @@ function getCountdown2027() {
   };
 }
 
-function safeLoad<T>(key: string, fallback: T): T {
+function safeLoadNumber(key: string, fallback: number): number {
   try {
     const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    const parsed = raw ? Number(JSON.parse(raw)) : NaN;
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
   } catch {
     return fallback;
   }
@@ -55,7 +50,7 @@ export default function App() {
   const [slides] = useState<SisterSlide[]>(FIFTY_SLIDES);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // First-time opening acknowledgment overlay from Rijan (Roman Nepali)
+  // First-time opening acknowledgment overlay (ONLY place where sender's name appears)
   const [showIntro, setShowIntro] = useState(() => {
     try {
       return window.localStorage.getItem(FIRST_VISIT_KEY) !== '1';
@@ -75,22 +70,17 @@ export default function App() {
   const [flippedCardIds, setFlippedCardIds] = useState<Record<number, boolean>>({});
   const [heroSpinDeg, setHeroSpinDeg] = useState(0);
 
-  // Surprise features state
+  // Surprise lightweight state
   const [countdown, setCountdown] = useState(getCountdown2027);
-  const [mayaCount, setMayaCount] = useState<number>(() => safeLoad<number>(LOVE_COUNT_KEY, 2027));
+  const [mayaCount, setMayaCount] = useState<number>(() => safeLoadNumber(LOVE_COUNT_KEY, 2027));
   const [blessingIdx, setBlessingIdx] = useState(0);
-  const [blessingSpin, setBlessingSpin] = useState(false);
-  const [wishText, setWishText] = useState('');
-  const [savedWishes, setSavedWishes] = useState<string[]>(() =>
-    safeLoad<string[]>(WISHES_KEY, ['Hajur sadhai safal ra khushi rahanuhos — Rijan']),
-  );
-  const [flyingLanterns, setFlyingLanterns] = useState<FlyingLantern[]>([]);
+  const [blessingPulse, setBlessingPulse] = useState(false);
 
   // Silent looping background music (NO bottom audio bar)
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeFrameRef = useRef<number | null>(null);
   const [isMuted, setIsMuted] = useState(false);
-  const targetVolume = 0.72;
+  const targetVolume = 0.78;
 
   useEffect(() => {
     const id = window.setInterval(() => setCountdown(getCountdown2027()), 1000);
@@ -104,14 +94,6 @@ export default function App() {
       // ignore
     }
   }, [mayaCount]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(WISHES_KEY, JSON.stringify(savedWishes));
-    } catch {
-      // ignore
-    }
-  }, [savedWishes]);
 
   const fadeVolume = useCallback((toVol: number, durationMs: number) => {
     const audio = audioRef.current;
@@ -179,7 +161,7 @@ export default function App() {
     };
   }, [startMusicAuto]);
 
-  // Smooth 5s fade-in and 5s fade-out around loop boundary
+  // Smooth 5s fade-in and 5s fade-out around song loop boundary
   const handleAudioTimeUpdate = (e: React.SyntheticEvent<HTMLAudioElement>) => {
     const audio = e.currentTarget;
     if (!audio.duration || isMuted || fadeFrameRef.current !== null) return;
@@ -208,7 +190,7 @@ export default function App() {
     }
   };
 
-  // Dismiss first-time welcome overlay, save flag, and start background music smoothly
+  // Dismiss first-time welcome overlay, save flag, play soft chime, and start background music
   const handleEnterCelebration = () => {
     if (introLeaving) return;
     try {
@@ -217,6 +199,7 @@ export default function App() {
       // ignore
     }
     setIntroLeaving(true);
+    playSoftChime(isMuted, true);
     void startMusicAuto();
     window.setTimeout(() => {
       setShowIntro(false);
@@ -224,7 +207,7 @@ export default function App() {
     }, 750);
   };
 
-  // Autonomous slideshow loop: 5s fade-in -> 4s hold -> 5s fade-out across 52 Roman Nepali notes
+  // Autonomous slideshow loop: 5s fade-in -> 4s hold -> 5s fade-out across 52 Roman Nepali wishes
   useEffect(() => {
     if (showIntro) return;
     const startTs = performance.now();
@@ -273,42 +256,34 @@ export default function App() {
     };
   }, [activeIndex, isFirstMount, showIntro, slideRevision, slides.length]);
 
+  const handleHeroTap = () => {
+    setHeroSpinDeg((d) => d + 360);
+    playSoftChime(isMuted, false);
+  };
+
   const handleToggleCardRotate = (slideId: number) => {
     setFlippedCardIds((prev) => ({ ...prev, [slideId]: !prev[slideId] }));
     setMayaCount((c) => c + 1);
+    playSoftChime(isMuted, true);
   };
 
   const handleNextBlessing = () => {
-    setBlessingSpin(true);
+    setBlessingPulse(true);
     setBlessingIdx((i) => (i + 1) % ROMAN_NEPALI_BLESSINGS.length);
     setMayaCount((c) => c + 1);
-    window.setTimeout(() => setBlessingSpin(false), 450);
+    playSoftChime(isMuted, true);
+    window.setTimeout(() => setBlessingPulse(false), 380);
   };
 
-  const handleSendLantern = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = wishText.trim();
-    if (!cleaned) return;
-    setSavedWishes((prev) => [cleaned, ...prev].slice(0, 8));
-    setWishText('');
-    setMayaCount((c) => c + 1);
-    const id = Date.now();
-    const leftPct = 20 + Math.random() * 60;
-    setFlyingLanterns((prev) => [...prev, { id, text: cleaned, leftPct }]);
-    window.setTimeout(() => {
-      setFlyingLanterns((prev) => prev.filter((item) => item.id !== id));
-    }, 7800);
-  };
-
-  // Compact 6 unique celebration cards — tap to rotate and reveal Roman Nepali Stay Successful messages
+  // Compact 6 unique celebration cards — tap to rotate and reveal pure wish messages (no sender name)
   const featuredCards = useMemo(() => {
     const successMessages = [
-      'Hajur sadhai safal hunuhos, Hemu! 2027 ma hajurko harek sapana pura hos. Ma sadhai hajur ma garva garchhu — Rijan.',
-      'Hajurko harek kadam le safalta, shanti ra khushi lyaeos. Hajur sabai bhanda best sister hunuhunchha.',
-      'Afai ma sadhai bishwas rakhnuhos, hajur. Harek garo din jitne shakti hajur sanga chha. Sadhai safal hunuhos!',
-      'Rijan ko dil bata prarthana — hajurko mehnat ra dhairyata le 2027 ma sabai bhanda thulo jit paos.',
-      'Sadhai safal, sadhai dayalu ra jastai hunuhunchha testai rahanuhos. Hajurko bhai sadhai hajurko saath ma chha.',
-      'Yo naya barsha hajurko jindagi ko sabai bhanda chamkilo barsha banos — maya, swasthya ra safalta sangai.',
+      'Hajur sadhai safal hunuhos, DeDu! 2027 ma hajurko harek sapana pura hos. 😁✨',
+      'Hajurko harek kadam le safalta, shanti ra khushi lyaeos. Hajur sabai bhanda best sister hunuhunchha. 🥰',
+      'Afai ma sadhai bishwas rakhnuhos, hajur. Harek garo din jitne shakti hajur sanga chha. Sadhai safal hunuhos! 🌟',
+      'Dil bata prarthana — hajurko mehnat ra dhairyata le 2027 ma sabai bhanda thulo jit paos. 🙏🏆',
+      'Sadhai safal, sadhai dayalu ra jastai hunuhunchha testai rahanuhos. Hajurlai dherai dherai maya! ❤️',
+      'Yo naya barsha hajurko jindagi ko sabai bhanda chamkilo barsha banos — maya, swasthya ra safalta sangai. 🎉💛',
     ];
     return FESTIVAL_IMAGES.map((image, idx) => ({
       slide: slides[idx],
@@ -326,7 +301,7 @@ export default function App() {
       className="relative min-h-screen overflow-x-hidden bg-[#0a070d] text-[#f5efe6] select-none"
       onClick={() => setMayaCount((c) => c + 1)}
     >
-      {/* Hidden autoplaying background music — relative path works on GitHub Pages */}
+      {/* Hidden autoplaying background music — smooth 5s fade-in/fade-out */}
       <audio
         ref={audioRef}
         src={BACKGROUND_SONG_URL}
@@ -337,7 +312,7 @@ export default function App() {
         onTimeUpdate={handleAudioTimeUpdate}
       />
 
-      {/* Pre-rendered hardware-decoded looping MP4 of 58 glossy love shapes */}
+      {/* Pre-rendered hardware-decoded looping MP4 of 58 glossy love shapes (zero realtime lag) */}
       <video
         src={LOVE_EMOJIS_VIDEO_URL}
         autoPlay
@@ -349,29 +324,15 @@ export default function App() {
         className="pointer-events-none fixed inset-0 z-20 h-full w-full object-cover opacity-90 mix-blend-screen"
       />
 
-      {/* Event-driven tap & drag colorful multi-shape burst layer */}
+      {/* Event-driven tap, double-tap emoji shower, and drag shape FX (0% CPU when idle) */}
       <InteractiveTouchFX />
 
-      {/* Rising Sky Lantern Wishes */}
-      {flyingLanterns.map((lantern) => (
-        <div
-          key={lantern.id}
-          aria-hidden="true"
-          className="animate-lantern-rise pointer-events-none fixed bottom-6 z-40 max-w-[230px] rounded-2xl border border-[#f2ddb4]/50 bg-gradient-to-b from-[#f2c879]/95 to-[#b87635]/90 px-4 py-3 text-center shadow-2xl shadow-[#e8c586]/35"
-          style={{ left: `${lantern.leftPct}%` }}
-        >
-          <p className="font-display text-base font-semibold leading-snug text-[#1a1006]">
-            {lantern.text}
-          </p>
-        </div>
-      ))}
-
-      {/* First-Time Opening Acknowledgment Overlay — Rijan & Sister Love in Roman Nepali */}
+      {/* First-Time Opening Acknowledgment Overlay — ONLY place sender's name appears */}
       {showIntro && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="rijan-intro-heading"
+          aria-labelledby="intro-heading"
           onClick={(e) => {
             e.stopPropagation();
             handleEnterCelebration();
@@ -386,34 +347,34 @@ export default function App() {
         >
           <div className="mx-auto flex max-w-lg flex-col items-center text-center">
             <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#e8c586] sm:text-xs">
-              Naya Barsha 2027 · Pahilo Sandesh
+              Naya Barsha 2027 <span className="ios-emoji">✨</span>
             </p>
 
             <h2
-              id="rijan-intro-heading"
-              className="mt-4 font-display text-[clamp(2.3rem,8.5vw,3.75rem)] font-semibold leading-[1.05] text-[#fdf8f0]"
+              id="intro-heading"
+              className="mt-4 font-display text-[clamp(2.35rem,9vw,3.85rem)] font-semibold leading-[1.06] text-[#fdf8f0]"
               style={{ textWrap: 'balance' }}
             >
-              <span className="italic text-[#e8c586]">Rijan</span> ko tarfa bata, Pyari{' '}
-              <span className="italic text-[#ff9ebb]">Hemu</span> lai
+              Mero Pyari <span className="italic text-[#ff9ebb]">DeDu</span>{' '}
+              <span className="ios-emoji">😁</span>
             </h2>
 
-            <div className="mt-6 space-y-3.5 font-display text-[clamp(1.2rem,4vw,1.5rem)] italic leading-[1.5] text-[#efe5d8]">
+            <div className="mt-6 space-y-3.5 font-display text-[clamp(1.18rem,4vw,1.5rem)] italic leading-[1.52] text-[#efe5d8]">
               <p>
                 Mero naam Rijan ho. Ma dherai kura ma kamjor chhu, bhawana pokhna jandina, hajurlai
-                dherai jiskauchhu ra galti pani garchhu.
+                jiskauchhu ra galti pani garchhu. <span className="ios-emoji">🙏</span>
               </p>
               <p>
                 Tara hajurlai maya garnu mero jindagi ko sabai bhanda sajilo kura ho. Sadhai maafi
                 dinubhayeko ma, saath dinubhayeko ma ra sabai bhanda best sister hunubhayeko ma
-                dhanyabad. Hajur sadhai safal hunuhos!
+                dhanyabad. Hajur sadhai safal hunuhos! <span className="ios-emoji">❤️</span>
               </p>
             </div>
 
             <div className="mt-8 h-px w-20 bg-[#e8c586]/45" aria-hidden="true" />
 
             <p className="mt-5 text-xs tracking-wide text-[#e8c586] animate-pulse">
-              Suru garna kahi pani tap garnuhos
+              Suru garna kahi pani tap garnuhos <span className="ios-emoji">💖</span>
             </p>
           </div>
         </div>
@@ -424,7 +385,7 @@ export default function App() {
         <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-baseline gap-2.5 min-w-0">
             <span className="font-display text-[22px] font-semibold leading-none text-[#fdf8f0] whitespace-nowrap shrink-0 sm:text-2xl">
-              Hemu · 2027
+              DeDu <span className="ios-emoji text-lg">😁</span> · 2027
             </span>
             <span className="text-[11px] tabular-nums text-[#e8c586] whitespace-nowrap shrink-0">
               {String(activeIndex + 1).padStart(2, '0')} / {slides.length}
@@ -443,10 +404,10 @@ export default function App() {
       </header>
 
       <main className="relative z-10">
-        {/* START SCREEN — Fit cleanly to mobile (100svh), immediately shows Hemu & Roman Nepali wish */}
+        {/* START SCREEN — Fit cleanly to mobile (100svh), displays DeDu 😁 immediately */}
         <section
-          aria-label="Naya Barsha 2027 Hemu ko lagi shubhakamana"
-          onClick={() => setHeroSpinDeg((d) => d + 360)}
+          aria-label="Naya Barsha 2027 DeDu ko lagi shubhakamana"
+          onClick={handleHeroTap}
           className="relative flex h-[100svh] min-h-[540px] w-full cursor-pointer flex-col justify-between overflow-hidden bg-[#0a070d] px-5 pt-20 pb-12 sm:px-8 sm:pt-24 sm:pb-14"
         >
           {/* Fading & Tap-Rotating Background Image (5s fade-in / 5s fade-out) */}
@@ -456,7 +417,7 @@ export default function App() {
             style={{
               opacity: targetOpacity,
               transform: `rotate(${heroSpinDeg}deg) scale(${heroSpinDeg % 720 !== 0 ? 1.08 : 1.0})`,
-              transition: `opacity ${transitionMs}ms ease-in-out, transform 1200ms cubic-bezier(0.22, 1, 0.36, 1)`,
+              transition: `opacity ${transitionMs}ms ease-in-out, transform 1150ms cubic-bezier(0.22, 1, 0.36, 1)`,
             }}
           >
             <img
@@ -472,20 +433,21 @@ export default function App() {
             <div className="absolute inset-0 bg-gradient-to-b from-[#0a070d]/65 via-[#0a070d]/50 to-[#0a070d]/92" />
           </div>
 
-          {/* Primary Identity — Always Clearly Visible */}
+          {/* Primary Identity — DeDu 😁 Clearly Front and Center */}
           <div className="relative z-20 mx-auto flex flex-col items-center text-center">
             <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#e8c586] sm:text-xs">
-              Naya Barsha 2027 ko Shubhakamana
+              Naya Barsha 2027 ko Shubhakamana <span className="ios-emoji">✨</span>
             </p>
-            <h1 className="mt-1 font-display text-[clamp(3.3rem,14vw,6.2rem)] font-bold leading-[0.95] tracking-tight text-[#fdf8f0] drop-shadow-md">
-              Hemu <span className="text-[#ff85a2]">❤</span>
+            <h1 className="mt-1 font-display text-[clamp(3.3rem,14vw,6.2rem)] font-bold leading-[0.98] tracking-tight text-[#fdf8f0] drop-shadow-md">
+              DeDu <span className="ios-emoji text-[0.78em] align-middle">😁</span>
             </h1>
             <p className="mt-1.5 text-xs text-[#e8dcd0]/90 sm:text-sm">
-              Sabai Bhanda Best Sister · Rijan bata Dherai Maya
+              Sabai Bhanda Best Sister <span className="ios-emoji">❤️</span> · Sadhai Safal Hunuhos{' '}
+              <span className="ios-emoji">🌟</span>
             </p>
           </div>
 
-          {/* Autonomous Fading Heartfelt Roman Nepali Message */}
+          {/* Autonomous Fading Heartfelt Roman Nepali Wish Message */}
           <div
             key={`msg-${currentSlide.id}-${slideRevision}`}
             className="relative z-20 mx-auto my-auto max-w-2xl text-center will-change-[opacity,transform]"
@@ -499,19 +461,21 @@ export default function App() {
               {currentSlide.tag} · {String(currentSlide.id).padStart(2, '0')}
             </p>
             <h2
-              className="mt-2 font-display text-[clamp(1.8rem,5.8vw,3rem)] font-semibold leading-[1.1] text-[#fdf8f0]"
+              className="mt-2 font-display text-[clamp(1.75rem,5.6vw,2.95rem)] font-semibold leading-[1.12] text-[#fdf8f0]"
               style={{ textWrap: 'balance' }}
             >
-              {currentSlide.title}
+              <span className="ios-emoji mr-1">{currentSlide.title.match(/\p{Extended_Pictographic}/gu)?.slice(-1).join('') ?? ''}</span>
+              {currentSlide.title.replace(/\p{Extended_Pictographic}/gu, '').trim()}
             </h2>
-            <p className="mx-auto mt-3 max-w-lg font-display text-[clamp(1.2rem,4.1vw,1.68rem)] italic leading-[1.38] text-[#f3e9dc]">
+            <p className="mx-auto mt-3 max-w-lg font-display text-[clamp(1.2rem,4.1vw,1.68rem)] italic leading-[1.4] text-[#f3e9dc]">
               “{currentSlide.message}”
             </p>
           </div>
 
           {/* Quiet Hint */}
           <p className="relative z-20 mx-auto text-center text-[11px] tracking-wide text-[#e8dcd0]/70">
-            Hajur sadhai safal hunuhos · Tap ya drag garnuhos
+            Double tap ya drag garnuhos <span className="ios-emoji">💖</span> · Ghumauna tap garnuhos{' '}
+            <span className="ios-emoji">✨</span>
           </p>
 
           {/* Ultra-Thin Golden Auto-Cycle Progress Line */}
@@ -528,7 +492,7 @@ export default function App() {
           <div className="mx-auto grid max-w-4xl grid-cols-2 gap-6 px-5 py-7 text-center sm:px-8">
             <div>
               <p className="text-[11px] tracking-wide text-[#b7abbe]">
-                {countdown.arrived ? 'Swagat chha' : 'Naya Barsha 2027 pugna baki'}
+                {countdown.arrived ? 'Swagat chha 🎉' : 'Naya Barsha 2027 pugna baki'}
               </p>
               <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-[#e8c586] sm:text-3xl">
                 {countdown.arrived
@@ -539,29 +503,33 @@ export default function App() {
               </p>
             </div>
             <div>
-              <p className="text-[11px] tracking-wide text-[#b7abbe]">Hajurlai pathayeko maya</p>
+              <p className="text-[11px] tracking-wide text-[#b7abbe]">
+                Hajurlai pathayeko maya <span className="ios-emoji">🫶</span>
+              </p>
               <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-[#ff9ebb] sm:text-3xl">
-                {mayaCount.toLocaleString()} ❤
+                {mayaCount.toLocaleString()} <span className="ios-emoji text-xl">❤️</span>
               </p>
             </div>
           </div>
         </section>
 
-        {/* Heartfelt Confession Section — Roman Nepali */}
+        {/* Heartfelt Confession Section — Pure Wish Message, Zero Sender Name Repetition */}
         <section className="mx-auto max-w-3xl px-5 py-16 text-center sm:px-8 sm:py-24">
-          <p className="text-xs text-[#e8c586]">Hajurko Bhai, Rijan bata</p>
+          <p className="text-xs text-[#e8c586]">
+            Pyari DeDu ko lagi <span className="ios-emoji">🌸</span>
+          </p>
           <h2 className="mt-2 font-display text-3xl font-semibold leading-tight text-[#fdf8f0] sm:text-5xl">
-            Hajur Sadhai Safal Hunuhos, Sabai Bhanda Best Sister
+            Hajur Sadhai Safal Hunuhos, Best Sister <span className="ios-emoji text-[0.82em]">😁</span>
           </h2>
           <p className="mx-auto mt-5 max-w-xl font-display text-[20px] leading-[1.6] italic text-[#d8cdde] sm:text-[23px]">
-            Hemu, ma Rijan hu. Ma sanga mahango gift chhaina, na ramro bolne kala chha. Ma galti
-            garchhu, dherai kura birsanchhu ra hajurlai dherai jiskauchhu. Tei pani hajurle sadhai
-            maafi dinuhunchha ra hamro jindagi ujyalo parnuhunchha. 2027 ma hajurlai dherai shanti,
-            khushi ra safalta milos.
+            Ma sanga mahango gift chhaina, na ramro bolne kala chha. Ma galti garchhu, dherai kura
+            birsanchhu ra hajurlai dherai jiskauchhu. Tei pani hajurle sadhai maafi dinuhunchha ra
+            hamro jindagi ujyalo parnuhunchha. 2027 ma hajurlai dherai shanti, khushi ra safalta
+            milos. <span className="ios-emoji">❤️</span>
           </p>
         </section>
 
-        {/* Compact 6 Rotating Image Cards — Tap to Rotate & Reveal Roman Nepali Love Message */}
+        {/* Compact 6 Rotating Image Cards — Tap to Rotate & Reveal Pure Wish Message */}
         <section className="mx-auto max-w-5xl px-5 pb-16 sm:px-8 sm:pb-20">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featuredCards.map(({ slide, image, loveMessage }) => {
@@ -608,7 +576,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Back Rotated Roman Nepali Love & Stay Successful Message */}
+                    {/* Back Rotated Pure Wish Message */}
                     <div
                       className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-[#e8c586]/45 bg-[#1a1322] p-5 text-center"
                       style={{
@@ -617,12 +585,14 @@ export default function App() {
                       }}
                     >
                       <p className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#e8c586]">
-                        Sadhai Safal Hunuhos · Hemu
+                        Sadhai Safal Hunuhos · DeDu <span className="ios-emoji">✨</span>
                       </p>
                       <p className="mt-3 font-display text-[20px] leading-[1.38] italic text-[#fdf8f0]">
                         “{loveMessage}”
                       </p>
-                      <p className="mt-3 text-[11px] text-[#d8c4d0]">Dherai maya, Rijan</p>
+                      <p className="mt-3 text-[11px] text-[#d8c4d0]">
+                        Dherai maya <span className="ios-emoji">❤️</span>
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -631,83 +601,48 @@ export default function App() {
           </div>
         </section>
 
-        {/* Surprise Feature 1: Ek Tap, Ek Aashirwad (Daily Blessing Card) */}
-        <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8 sm:pb-20">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {/* Tap-for-Blessing Card */}
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                e.stopPropagation();
+        {/* Centered Single Blessing Card (2027 ko Aakash Batti removed cleanly) */}
+        <section className="mx-auto max-w-2xl px-5 pb-20 sm:px-8">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleNextBlessing();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
                 handleNextBlessing();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleNextBlessing();
-                }
-              }}
-              className="flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-[#e8c586]/30 bg-[#15101b] p-6 text-center transition-transform duration-300 hover:border-[#e8c586]/60"
-              style={{
-                transform: blessingSpin ? 'scale(0.97)' : 'scale(1)',
-                backgroundImage:
-                  'radial-gradient(circle at 50% 0%, rgba(232,197,134,0.12), transparent 65%)',
-              }}
-            >
-              <p className="text-[11px] tracking-wide text-[#e8c586]">
-                Aashirwad #{String(blessingIdx + 1).padStart(2, '0')} · Arko herna tap garnuhos
-              </p>
-              <p className="mt-4 font-display text-2xl italic leading-snug text-[#fdf8f0]">
-                “{ROMAN_NEPALI_BLESSINGS[blessingIdx]}”
-              </p>
-              <p className="mt-4 text-xs text-[#b7abbe]">Rijan ko dil bata prarthana</p>
-            </div>
-
-            {/* Surprise Feature 2: Aakash ko Batti / Sky Lantern Wish Release */}
-            <form
-              onClick={(e) => e.stopPropagation()}
-              onSubmit={handleSendLantern}
-              className="flex min-h-[210px] flex-col justify-between rounded-2xl border border-[#f5efe6]/12 bg-[#140f19] p-6"
-            >
-              <div>
-                <p className="text-[11px] tracking-wide text-[#e8c586]">
-                  2027 ko Aakash Batti
-                </p>
-                <p className="mt-1 font-display text-xl font-semibold text-[#fdf8f0]">
-                  Hajurko euta ichchha aakashma pathaunuhos
-                </p>
-                <input
-                  type="text"
-                  maxLength={90}
-                  value={wishText}
-                  onChange={(e) => setWishText(e.target.value)}
-                  placeholder="Yahan afno wish lekhnuhos..."
-                  className="mt-3 w-full rounded-xl border border-[#f5efe6]/15 bg-[#0a070d] px-4 py-2.5 text-sm text-[#fdf8f0] placeholder:text-[#7c7084] focus:border-[#e8c586] focus:outline-none"
-                />
-              </div>
-
-              <div className="mt-4 flex items-center justify-between gap-3">
-                <span className="truncate text-[11px] text-[#b7abbe]">
-                  {savedWishes[0] ? `Antim wish: ${savedWishes[0]}` : 'Device ma save hunchha'}
-                </span>
-                <button
-                  type="submit"
-                  className="shrink-0 rounded-full bg-[#e8c586] px-4 py-2 text-xs font-semibold text-[#130e17] transition-colors hover:bg-[#f2ddb4]"
-                >
-                  Pathaunuhos
-                </button>
-              </div>
-            </form>
+              }
+            }}
+            className="flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-[#e8c586]/30 bg-[#15101b] p-7 text-center transition-transform duration-300 hover:border-[#e8c586]/65 active:scale-[0.98]"
+            style={{
+              transform: blessingPulse ? 'scale(0.97)' : 'scale(1)',
+              backgroundImage:
+                'radial-gradient(circle at 50% 0%, rgba(232,197,134,0.14), transparent 65%)',
+            }}
+          >
+            <p className="text-[11px] tracking-wide text-[#e8c586]">
+              Aashirwad #{String(blessingIdx + 1).padStart(2, '0')} · Arko herna tap garnuhos{' '}
+              <span className="ios-emoji">✨</span>
+            </p>
+            <p className="mt-4 font-display text-2xl italic leading-snug text-[#fdf8f0] sm:text-3xl">
+              “{ROMAN_NEPALI_BLESSINGS[blessingIdx]}”
+            </p>
+            <p className="mt-4 text-xs text-[#b7abbe]">
+              Dil bata shubhakamana <span className="ios-emoji">🙏💛</span>
+            </p>
           </div>
         </section>
       </main>
 
-      {/* Clean Minimal Footer with Re-open First Note Link */}
+      {/* Clean Minimal Footer — No Repeated Sender Name */}
       <footer className="relative z-10 border-t border-[#f5efe6]/10 px-5 py-8 text-center">
         <p className="font-display text-xl text-[#f5efe6]">
-          <span className="italic text-[#e8c586]">Rijan</span> ko tarfa bata{' '}
-          <span className="italic text-[#e8c586]">Hemu</span> lai · Naya Barsha 2027
+          Pyari <span className="italic text-[#e8c586]">DeDu</span>{' '}
+          <span className="ios-emoji text-lg">😁</span> · Naya Barsha 2027 ko Shubhakamana{' '}
+          <span className="ios-emoji text-lg">❤️</span>
         </p>
         <p className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-[#a99db2]">
           <span>{slides.length} shubhakamana</span>
@@ -720,7 +655,7 @@ export default function App() {
             }}
             className="text-[#e8c586] underline-offset-4 hover:underline"
           >
-            Rijan ko pahilo sandesh feri padhnuhos
+            Pahilo sandesh feri padhnuhos
           </button>
         </p>
       </footer>

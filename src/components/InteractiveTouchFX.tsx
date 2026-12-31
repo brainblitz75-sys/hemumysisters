@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-type ShapeKind = 'heart' | 'star' | 'sparkle' | 'diamond' | 'circle' | 'ring' | 'petal';
+type ShapeKind = 'heart' | 'star' | 'sparkle' | 'diamond' | 'circle' | 'ring' | 'petal' | 'emoji';
 
 interface Particle {
   x: number;
@@ -10,6 +10,7 @@ interface Particle {
   size: number;
   color: string;
   shape: ShapeKind;
+  emoji?: string;
   alpha: number;
   decay: number;
   rotation: number;
@@ -17,17 +18,18 @@ interface Particle {
   grow: number;
 }
 
-const SHAPES: ShapeKind[] = ['heart', 'star', 'sparkle', 'diamond', 'circle', 'ring', 'petal'];
+const SHAPES: ShapeKind[] = ['heart', 'star', 'sparkle', 'diamond', 'circle', 'ring', 'petal', 'emoji'];
+const BURST_EMOJIS = ['😁', '❤️', '💖', '✨', '🥰', '🌸', '🫶', '💫', '💛', '🎉'];
 const PALETTE = [
-  '#ff5a87', // rose red
-  '#ff9ebb', // blush pink
-  '#f4cc7b', // champagne gold
-  '#ff9f6e', // warm coral
-  '#c89eff', // soft lavender
-  '#7ce0ff', // sky cyan
-  '#8ff0c8', // mint glow
-  '#fff2d6', // ivory star
-  '#ffd166', // amber gold
+  '#ff5a87',
+  '#ff9ebb',
+  '#f4cc7b',
+  '#ff9f6e',
+  '#c89eff',
+  '#7ce0ff',
+  '#8ff0c8',
+  '#fff2d6',
+  '#ffd166',
 ];
 
 function drawHeart(ctx: CanvasRenderingContext2D, r: number) {
@@ -96,6 +98,7 @@ export function InteractiveTouchFX() {
     let isPointerDown = false;
     let lastDragX = 0;
     let lastDragY = 0;
+    let lastTapTime = 0;
     let colorCursor = 0;
 
     const resize = () => {
@@ -107,6 +110,8 @@ export function InteractiveTouchFX() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
     };
 
     resize();
@@ -126,7 +131,7 @@ export function InteractiveTouchFX() {
         p.x += p.vx;
         p.y += p.vy;
         p.vx *= 0.965;
-        p.vy = p.vy * 0.965 + (p.shape === 'ring' ? 0 : 0.04);
+        p.vy = p.vy * 0.965 + (p.shape === 'ring' ? 0 : 0.042);
         p.rotation += p.vr;
         p.size += p.grow;
         p.alpha -= p.decay;
@@ -156,6 +161,10 @@ export function InteractiveTouchFX() {
             case 'petal':
               drawPetal(ctx, p.size);
               break;
+            case 'emoji':
+              ctx.font = `${p.size * 1.9}px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif`;
+              ctx.fillText(p.emoji ?? '❤️', 0, 0);
+              break;
             case 'ring':
               ctx.lineWidth = Math.max(1.2, p.size * 0.06);
               ctx.beginPath();
@@ -173,7 +182,6 @@ export function InteractiveTouchFX() {
       }
 
       particles = alive;
-      // Stop RAF completely when idle so CPU stays at 0%
       if (particles.length > 0) {
         rafId = window.requestAnimationFrame(tick);
       } else {
@@ -188,45 +196,45 @@ export function InteractiveTouchFX() {
       }
     };
 
-    const spawnTapBurst = (x: number, y: number) => {
-      // Expanding colorful ripple ring
+    const spawnTapBurst = (x: number, y: number, isDouble: boolean) => {
       particles.push({
         x,
         y,
         vx: 0,
         vy: 0,
-        size: 10,
+        size: isDouble ? 14 : 10,
         color: nextColor(),
         shape: 'ring',
-        alpha: 0.9,
-        decay: 0.032,
+        alpha: 0.92,
+        decay: isDouble ? 0.026 : 0.032,
         rotation: 0,
         vr: 0,
-        grow: 2.8,
+        grow: isDouble ? 3.8 : 2.8,
       });
 
-      // Multi-shape multi-color burst
-      const count = 18;
+      const count = isDouble ? 28 : 16;
       for (let i = 0; i < count; i += 1) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
-        const speed = 1.8 + Math.random() * 4.4;
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28;
+        const speed = (isDouble ? 2.4 : 1.7) + Math.random() * (isDouble ? 5.2 : 4.2);
+        const shape = isDouble && i % 3 === 0 ? 'emoji' : SHAPES[i % SHAPES.length];
         particles.push({
           x,
           y,
           vx: Math.cos(ang) * speed,
-          vy: Math.sin(ang) * speed - 0.8,
-          size: 7 + Math.random() * 9,
+          vy: Math.sin(ang) * speed - 0.9,
+          size: shape === 'emoji' ? 11 + Math.random() * 6 : 7 + Math.random() * 8,
           color: nextColor(),
-          shape: SHAPES[i % SHAPES.length],
+          shape,
+          emoji: BURST_EMOJIS[Math.floor(Math.random() * BURST_EMOJIS.length)],
           alpha: 0.98,
-          decay: 0.019 + Math.random() * 0.012,
-          rotation: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.14,
+          decay: 0.017 + Math.random() * 0.012,
+          rotation: shape === 'emoji' ? (Math.random() - 0.5) * 0.4 : Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * (shape === 'emoji' ? 0.04 : 0.14),
           grow: 0,
         });
       }
-      if (particles.length > 180) {
-        particles = particles.slice(-180);
+      if (particles.length > 200) {
+        particles = particles.slice(-200);
       }
       wake();
     };
@@ -234,39 +242,43 @@ export function InteractiveTouchFX() {
     const spawnDragTrail = (x: number, y: number, dx: number, dy: number) => {
       const count = 3;
       for (let i = 0; i < count; i += 1) {
+        const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
         particles.push({
           x: x + (Math.random() - 0.5) * 14,
           y: y + (Math.random() - 0.5) * 14,
-          vx: dx * 0.08 + (Math.random() - 0.5) * 1.4,
+          vx: dx * 0.08 + (Math.random() - 0.5) * 1.3,
           vy: dy * 0.08 - 0.6 + (Math.random() - 0.5) * 1.2,
-          size: 6 + Math.random() * 9,
+          size: shape === 'emoji' ? 9 + Math.random() * 5 : 6 + Math.random() * 8,
           color: nextColor(),
-          shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+          shape,
+          emoji: BURST_EMOJIS[Math.floor(Math.random() * BURST_EMOJIS.length)],
           alpha: 0.92,
           decay: 0.024 + Math.random() * 0.014,
-          rotation: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.16,
-          grow: 0.04,
+          rotation: shape === 'emoji' ? 0 : Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * (shape === 'emoji' ? 0.04 : 0.15),
+          grow: 0.03,
         });
       }
-      if (particles.length > 180) {
-        particles = particles.slice(-180);
+      if (particles.length > 200) {
+        particles = particles.slice(-200);
       }
       wake();
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      const now = performance.now();
+      const isDouble = now - lastTapTime < 300;
+      lastTapTime = now;
       isPointerDown = true;
       lastDragX = e.clientX;
       lastDragY = e.clientY;
-      spawnTapBurst(e.clientX, e.clientY);
+      spawnTapBurst(e.clientX, e.clientY, isDouble);
     };
 
     const onPointerMove = (e: PointerEvent) => {
       if (!isPointerDown && e.pointerType === 'mouse') {
-        // Also gently sprinkle on hover-move with distance throttle on laptop
         const dist = Math.hypot(e.clientX - lastDragX, e.clientY - lastDragY);
-        if (dist > 46) {
+        if (dist > 48) {
           spawnDragTrail(e.clientX, e.clientY, e.clientX - lastDragX, e.clientY - lastDragY);
           lastDragX = e.clientX;
           lastDragY = e.clientY;

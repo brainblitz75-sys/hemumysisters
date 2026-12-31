@@ -179,26 +179,10 @@ input[type="range"].gold-slider::-moz-range-thumb {
   animation: ken-burns-drift 14s ease-out forwards;
 }
 
-/* Rising sky lantern wish animation */
-@keyframes lantern-rise {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, 40px) scale(0.85);
-  }
-  12% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 0.95;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -92vh) scale(1.06);
-  }
-}
-
-.animate-lantern-rise {
-  animation: lantern-rise 7.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.ios-emoji {
+  font-family: "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-style: normal;
+  line-height: 1;
 }
 
 /* Respect reduced motion */
@@ -209,8 +193,7 @@ input[type="range"].gold-slider::-moz-range-thumb {
   .animate-vinyl,
   .animate-marquee,
   .eq-bar,
-  .animate-ken-burns,
-  .animate-lantern-rise {
+  .animate-ken-burns {
     animation: none !important;
   }
 }
